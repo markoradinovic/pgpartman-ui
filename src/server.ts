@@ -13,8 +13,13 @@ import { createPartmanRouter } from './server/partman-routes';
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
+const extraHosts = (process.env['ALLOWED_HOSTS'] ?? '')
+  .split(',')
+  .map((h) => h.trim())
+  .filter(Boolean);
+
 const angularApp = new AngularNodeAppEngine({
-  allowedHosts: ['localhost', '127.0.0.1', '*.localhost'],
+  allowedHosts: ['localhost', '127.0.0.1', '*.localhost', ...extraHosts],
 });
 
 app.use(express.json());

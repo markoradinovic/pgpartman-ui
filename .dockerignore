@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.env.local
+.angular
+.superpowers
+docs/superpowers
+node_modules
+dist
+coverage
+*.log
+.DS_Store

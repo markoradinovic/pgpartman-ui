@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pgpartman-ui
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '300'
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: pgpartman.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pgpartman-ui
+                port:
+                  name: http

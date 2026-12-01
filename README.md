@@ -87,6 +87,23 @@ node dist/fuse/server/server.mjs
 
 Open `http://localhost:4000` in your browser.
 
+### 4. Docker, Docker Compose & Kubernetes
+
+- **Local stack (PostgreSQL + `pg_partman` + UI):**
+  ```bash
+  docker compose up --build
+  ```
+- **Build Docker image:**
+  ```bash
+  docker build -t pgpartman-ui:latest .
+  ```
+- **Kubernetes (Kustomize):**
+  ```bash
+  kubectl apply -k k8s/overlays/production
+  ```
+
+See [docs/deployment.md](docs/deployment.md) for full Docker build, Docker Compose, and Kustomize customization instructions.
+
 ---
 
 ## Trying It With a Sample Partitioned Table
