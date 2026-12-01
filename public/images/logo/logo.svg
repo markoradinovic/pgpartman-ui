@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="pgBg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E6FD9" />
+      <stop offset="100%" stop-color="#103E7A" />
+    </linearGradient>
+    <linearGradient id="pgSlice" x1="16" y1="24" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded badge -->
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#pgBg)" />
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="13.25" stroke="white" stroke-opacity="0.16" stroke-width="1.5" />
+
+  <!-- Parent table cap (elliptical database top) -->
+  <ellipse cx="32" cy="18.5" rx="16" ry="5.5" fill="#FFFFFF" fill-opacity="0.95" />
+  <ellipse cx="32" cy="18.5" rx="10" ry="2.6" fill="#1553A6" fill-opacity="0.28" />
+
+  <!-- Partition slice 1 (top) -->
+  <path
+    d="M16 24.5C16 27.5 23.16 29.8 32 29.8C40.84 29.8 48 27.5 48 24.5V30.2C48 33.2 40.84 35.5 32 35.5C23.16 35.5 16 33.2 16 30.2V24.5Z"
+    fill="#FFFFFF"
+    fill-opacity="0.88"
+  />
+
+  <!-- Partition slice 2 (highlighted active partition) -->
+  <path
+    d="M16 35.2C16 38.2 23.16 40.5 32 40.5C40.84 40.5 48 38.2 48 35.2V40.9C48 43.9 40.84 46.2 32 46.2C23.16 46.2 16 43.9 16 40.9V35.2Z"
+    fill="url(#pgSlice)"
+  />
+
+  <!-- Partition slice 3 (bottom / historical) -->
+  <path
+    d="M16 45.8C16 48.8 23.16 51.1 32 51.1C40.84 51.1 48 48.8 48 45.8V49.2C48 52.2 40.84 54.5 32 54.5C23.16 54.5 16 52.2 16 49.2V45.8Z"
+    fill="#FFFFFF"
+    fill-opacity="0.62"
+  />
+</svg>

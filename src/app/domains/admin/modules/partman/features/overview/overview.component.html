@@ -1,0 +1,153 @@
+<div class="flex flex-col gap-6 p-6 md:p-8">
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">pg_partman Overview</h1>
+      <p class="text-sm text-neutral-500 dark:text-neutral-400">
+        Monitor declarative partition sets, storage footprint, and maintenance health.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <mat-checkbox
+        [ngModel]="analyzeOnRun()"
+        (ngModelChange)="analyzeOnRun.set($event)"
+      >
+        Run ANALYZE
+      </mat-checkbox>
+
+      <button
+        mat-stroked-button
+        (click)="refresh()"
+        [disabled]="loading()"
+      >
+        <mat-icon svgIcon="refresh-cw" />
+        Refresh
+      </button>
+
+      <button
+        mat-flat-button
+        color="primary"
+        (click)="runGlobalMaintenance()"
+        [disabled]="runningMaintenance() || loading() || !health()?.partConfigExists"
+      >
+        <mat-icon svgIcon="play" />
+        {{ runningMaintenance() ? 'Running...' : 'Run Global Maintenance' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Connection / Extension Warning -->
+  @if (error() || (health() && (!health()!.connected || !health()!.partConfigExists))) {
+    <div
+      class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
+    >
+      <div class="flex items-start gap-3">
+        <mat-icon svgIcon="triangle-alert" class="mt-0.5 text-red-600 dark:text-red-400" />
+        <div>
+          <div class="font-semibold">Database or pg_partman schema unavailable</div>
+          <div class="text-sm opacity-90">
+            {{ error() || 'Connected to PostgreSQL, but part_config was not found in the configured PARTMAN_SCHEMA.' }}
+          </div>
+        </div>
+      </div>
+      <a mat-stroked-button routerLink="/admin/settings">
+        View Connection Info
+      </a>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="flex items-center justify-center py-16">
+      <mat-spinner diameter="36" />
+    </div>
+  } @else if (summary(); as data) {
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <div class="text-sm font-medium text-neutral-500 dark:text-neutral-400">Managed Parent Tables</div>
+        <div class="mt-2 text-3xl font-bold">{{ data.totalParents }}</div>
+        <div class="mt-1 text-xs text-neutral-500">
+          {{ data.subPartitionedCount }} sub-partitioned
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <div class="text-sm font-medium text-neutral-500 dark:text-neutral-400">Total Child Partitions</div>
+        <div class="mt-2 text-3xl font-bold">{{ data.totalPartitions }}</div>
+        <div class="mt-1 text-xs text-neutral-500">Excluding default tables</div>
+      </div>
+
+      <div class="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <div class="text-sm font-medium text-neutral-500 dark:text-neutral-400">Total Partition Storage</div>
+        <div class="mt-2 text-3xl font-bold">{{ formatBytes(data.totalSizeBytes) }}</div>
+        <div class="mt-1 text-xs text-neutral-500">Tables + indexes</div>
+      </div>
+
+      <div class="rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <div class="text-sm font-medium text-neutral-500 dark:text-neutral-400">Default Partition Alerts</div>
+        <div
+          class="mt-2 text-3xl font-bold"
+          [class.text-amber-600]="data.defaultPartitionAlerts > 0"
+          [class.text-emerald-600]="data.defaultPartitionAlerts === 0"
+        >
+          {{ data.defaultPartitionAlerts }}
+        </div>
+        <div class="mt-1 text-xs text-neutral-500">Tables with unpartitioned rows</div>
+      </div>
+    </div>
+
+    <!-- Attention Table -->
+    <div class="rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+      <div class="flex items-center justify-between border-b border-neutral-200 px-5 py-4 dark:border-neutral-800">
+        <div>
+          <h2 class="text-base font-semibold">Tables Requiring Attention</h2>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">
+            Non-empty default partitions or automatic maintenance disabled
+          </p>
+        </div>
+        <a mat-stroked-button routerLink="/admin/partitions">View All Partition Sets</a>
+      </div>
+
+      @if (data.alertTables.length === 0) {
+        <div class="flex items-center gap-3 p-6 text-sm text-emerald-700 dark:text-emerald-400">
+          <mat-icon svgIcon="circle-check" />
+          All managed partition sets are healthy with empty default partitions.
+        </div>
+      } @else {
+        <div class="divide-y divide-neutral-200 dark:divide-neutral-800">
+          @for (item of data.alertTables; track item.parentTable) {
+            <div class="flex flex-wrap items-center justify-between gap-4 px-5 py-3.5">
+              <div>
+                <a
+                  class="font-mono text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                  [routerLink]="['/admin/partitions', item.parentTable]"
+                >
+                  {{ item.parentTable }}
+                </a>
+                <div class="mt-0.5 flex flex-wrap gap-3 text-xs text-neutral-500">
+                  @if (item.defaultTableRows > 0) {
+                    <span class="font-medium text-amber-600 dark:text-amber-400">
+                      Default partition: ~{{ item.defaultTableRows }} rows ({{ formatBytes(item.defaultTableSizeBytes) }})
+                    </span>
+                  }
+                  @if (item.automaticMaintenance === 'off') {
+                    <span class="font-medium text-neutral-600 dark:text-neutral-300">
+                      Automatic maintenance: OFF
+                    </span>
+                  }
+                </div>
+              </div>
+              <a
+                mat-stroked-button
+                [routerLink]="['/admin/partitions', item.parentTable]"
+              >
+                Inspect
+              </a>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

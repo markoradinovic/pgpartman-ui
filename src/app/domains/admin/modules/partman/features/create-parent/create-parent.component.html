@@ -1,0 +1,91 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-6 p-6 md:p-8">
+  <div class="flex items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">Create Partition Set</h1>
+      <p class="text-sm text-neutral-500 dark:text-neutral-400">
+        Register an existing PostgreSQL declarative partitioned table with <span class="font-mono">create_parent()</span>.
+      </p>
+    </div>
+    <a mat-stroked-button routerLink="/admin/partitions">
+      <mat-icon svgIcon="arrow-left" />
+      Back
+    </a>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    class="flex flex-col gap-5 rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+  >
+    @if (candidates().length > 0) {
+      <mat-form-field appearance="outline">
+        <mat-label>Pick Unmanaged Partitioned Table (optional)</mat-label>
+        <mat-select (selectionChange)="onCandidateSelected($event.value)">
+          @for (c of candidates(); track c.parentTable) {
+            <mat-option [value]="c.parentTable">
+              {{ c.parentTable }} ({{ c.strategy }})
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <mat-form-field appearance="outline">
+        <mat-label>Parent Table (schema.table)</mat-label>
+        <input matInput formControlName="parentTable" placeholder="public.events" />
+      </mat-form-field>
+
+      @if (selectedCandidateColumns().length > 0) {
+        <mat-form-field appearance="outline">
+          <mat-label>Control Column</mat-label>
+          <mat-select formControlName="control">
+            @for (col of selectedCandidateColumns(); track col) {
+              <mat-option [value]="col">{{ col }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      } @else {
+        <mat-form-field appearance="outline">
+          <mat-label>Control Column</mat-label>
+          <input matInput formControlName="control" placeholder="created_at" />
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Partition Type (p_type)</mat-label>
+        <mat-select formControlName="type">
+          <mat-option value="range">range</mat-option>
+          <mat-option value="list">list</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Interval (p_interval)</mat-label>
+        <input matInput formControlName="interval" placeholder="1 day, 1 month, 100000" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Premake Count</mat-label>
+        <input matInput type="number" formControlName="premake" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Start Partition (optional)</mat-label>
+        <input matInput formControlName="startPartition" placeholder="e.g. 2026-01-01" />
+      </mat-form-field>
+    </div>
+
+    <mat-checkbox formControlName="defaultTable">
+      Create default partition (p_default_table)
+    </mat-checkbox>
+
+    <div class="flex justify-end gap-3 pt-2">
+      <a mat-stroked-button routerLink="/admin/partitions">Cancel</a>
+      <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
+        <mat-icon svgIcon="circle-plus" />
+        {{ submitting() ? 'Creating...' : 'Create Partition Set' }}
+      </button>
+    </div>
+  </form>
+</div>

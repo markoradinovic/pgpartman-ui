@@ -1,0 +1,74 @@
+<div class="flex flex-col gap-6 p-6 md:p-8">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">Connection & Environment Info</h1>
+      <p class="text-sm text-neutral-500 dark:text-neutral-400">
+        Read-only diagnostics for the connected PostgreSQL instance and pg_partman extension.
+      </p>
+    </div>
+
+    <button mat-stroked-button (click)="refresh()" [disabled]="loading()">
+      <mat-icon svgIcon="refresh-cw" />
+      Test Connection
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="flex items-center justify-center py-12">
+      <mat-spinner diameter="36" />
+    </div>
+  } @else if (health(); as h) {
+    <div class="rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div>
+          <div class="text-xs font-medium uppercase tracking-wider text-neutral-500">Status</div>
+          <div class="mt-1 flex items-center gap-2 font-semibold">
+            <span
+              class="inline-block h-2.5 w-2.5 rounded-full"
+              [class.bg-emerald-500]="h.connected"
+              [class.bg-red-500]="!h.connected"
+            ></span>
+            {{ h.connected ? 'Connected' : 'Disconnected' }}
+          </div>
+          @if (h.error) {
+            <div class="mt-1 text-sm text-red-600 dark:text-red-400">{{ h.error }}</div>
+          }
+        </div>
+
+        <div>
+          <div class="text-xs font-medium uppercase tracking-wider text-neutral-500">PARTMAN_SCHEMA</div>
+          <div class="mt-1 font-mono text-sm font-semibold">{{ h.partmanSchema }}</div>
+          <div class="mt-0.5 text-xs text-neutral-500">
+            part_config table: {{ h.partConfigExists ? 'Found' : 'Not found' }}
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-medium uppercase tracking-wider text-neutral-500">pg_partman Extension</div>
+          <div class="mt-1 font-mono text-sm font-semibold">
+            {{ h.partmanVersion ? 'v' + h.partmanVersion : 'Not installed' }}
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-medium uppercase tracking-wider text-neutral-500">Schedulers Detected</div>
+          <div class="mt-1 flex flex-wrap gap-2 text-xs">
+            <span class="rounded-md border px-2 py-1">
+              pg_partman_bgw: {{ h.bgwActive ? 'Active' : 'Inactive' }}
+            </span>
+            <span class="rounded-md border px-2 py-1">
+              pg_cron: {{ h.pgCronInstalled ? 'Installed' : 'Not installed' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="md:col-span-2">
+          <div class="text-xs font-medium uppercase tracking-wider text-neutral-500">PostgreSQL Version</div>
+          <div class="mt-1 font-mono text-xs text-neutral-700 dark:text-neutral-300">
+            {{ h.postgresVersion || 'Unavailable' }}
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>
